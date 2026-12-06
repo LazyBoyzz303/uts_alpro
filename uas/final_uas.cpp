@@ -223,3 +223,47 @@ public:
         daftarPelanggan[jumlahData]->tampilkanDetail();
         jumlahData++;
     }
+    void tampilkanSemua() const {
+        cout << "\n--- DAFTAR SELURUH PELANGGAN AIR (" << jumlahData << "/" << KAPASITAS_MAKS << ") ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong.\n";
+            return;
+        }
+
+        cout << left << setw(8) << "No.Pel"
+             << setw(18) << "Nama"
+             << setw(22) << "Kategori"
+             << right << setw(8) << "Pakai"
+             << setw(12) << "Denda"
+             << setw(13) << "Total"
+             << "  " << left << setw(12) << "Status" << "\n";
+        cout << string(95, '-') << "\n";
+
+        for (int i = 0; i < jumlahData; i++) {
+            PelangganAir* p = daftarPelanggan[i];
+            cout << left << setw(8) << p->getNomorPelanggan()
+                 << setw(18) << p->getNamaPelanggan().substr(0, 17)
+                 << setw(22) << p->getKategoriPelanggan()
+                 << right << setw(6) << p->getPemakaian() << "m3"
+                 << setw(12) << fixed << setprecision(0) << p->getDenda()
+                 << setw(13) << p->getTotalTagihan()
+                 << "  " << left << setw(12) << p->getStatusPembayaran() << "\n";
+        }
+    }
+
+    void cariData() const {
+        cout << "\n--- CARI DATA PELANGGAN ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong.\n";
+            return;
+        }
+
+        string nomor = bacaStringNonKosong("Masukkan Nomor Pelanggan: ");
+        int idx = cariIndeksByNomor(nomor);
+        if (idx == -1) {
+            cout << "[Info] Pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
+        } else {
+            cout << "\n[Ditemukan]\n";
+            daftarPelanggan[idx]->tampilkanDetail();
+        }
+    }
