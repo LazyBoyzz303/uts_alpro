@@ -81,3 +81,45 @@ public:
              << "Status Pembayaran : " << statusPembayaran << "\n";
     }
 };
+
+
+class PelangganTepatWaktu : public PelangganAir {
+public:
+    PelangganTepatWaktu(string nomor, string nama, int mAwal, int mAkhir, string statusBayar = "Belum Lunas")
+        : PelangganAir(nomor, nama, mAwal, mAkhir, statusBayar) {
+        hitungTagihan();
+    }
+
+    void hitungTagihan() override {
+        pemakaian = meterAkhir - meterAwal;
+        biayaPemakaian = hitungBiayaProgresif();
+        denda = 0.0;
+        totalTagihan = biayaPemakaian + biayaAdmin + denda;
+    }
+
+    string getKategoriPelanggan() const override {
+        return "Tepat Waktu";
+    }
+};
+
+class PelangganTerlambat : public PelangganAir {
+private:
+    static constexpr double PERSEN_DENDA = 0.05;
+
+public:
+    PelangganTerlambat(string nomor, string nama, int mAwal, int mAkhir, string statusBayar = "Belum Lunas")
+        : PelangganAir(nomor, nama, mAwal, mAkhir, statusBayar) {
+        hitungTagihan();
+    }
+
+    void hitungTagihan() override {
+        pemakaian = meterAkhir - meterAwal;
+        biayaPemakaian = hitungBiayaProgresif();
+        denda = biayaPemakaian * PERSEN_DENDA;
+        totalTagihan = biayaPemakaian + biayaAdmin + denda;
+    }
+
+    string getKategoriPelanggan() const override {
+        return "Terlambat (Denda 5%)";
+    }
+};
