@@ -123,3 +123,28 @@ public:
         return "Terlambat (Denda 5%)";
     }
 };
+int bacaIntValid(const string& prompt, int minVal) {
+    int nilai;
+    while (true) {
+        cout << prompt;
+        if (cin >> nilai && nilai >= minVal) {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return nilai;
+        }
+        cout << "[Error] Input harus berupa bilangan bulat >= " << minVal << ".\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+}
+
+string bacaStringNonKosong(const string& prompt) {
+    string teks;
+    while (true) {
+        cout << prompt;
+        getline(cin, teks);
+        if (!teks.empty()) {
+            return teks;
+        }
+        cout << "[Error] Input tidak boleh kosong.\n";
+    }
+}
