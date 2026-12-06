@@ -1,0 +1,83 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <limits>
+
+using namespace std;
+
+class PelangganAir {
+protected:
+    string nomorPelanggan;
+    string namaPelanggan;
+    int meterAwal;
+    int meterAkhir;
+    int pemakaian;
+    double biayaPemakaian;
+    double biayaAdmin;
+    double denda;
+    double totalTagihan;
+    string statusPembayaran;
+
+    static constexpr double TARIF_1 = 2500.0;
+    static constexpr double TARIF_2 = 4000.0;
+    static constexpr double TARIF_3 = 6000.0;
+    static constexpr double ADMIN_TETAP = 7500.0;
+
+    double hitungBiayaProgresif() const {
+        if (pemakaian <= 10) {
+            return pemakaian * TARIF_1;
+        } else if (pemakaian <= 20) {
+            return (10 * TARIF_1) + ((pemakaian - 10) * TARIF_2);
+        } else {
+            return (10 * TARIF_1) + (10 * TARIF_2) + ((pemakaian - 20) * TARIF_3);
+        }
+    }
+
+public:
+    PelangganAir(string nomor, string nama, int mAwal, int mAkhir, string statusBayar = "Belum Lunas")
+        : nomorPelanggan(nomor), namaPelanggan(nama), meterAwal(mAwal), meterAkhir(mAkhir),
+          pemakaian(0), biayaPemakaian(0.0), biayaAdmin(ADMIN_TETAP), denda(0.0),
+          totalTagihan(0.0), statusPembayaran(statusBayar) {}
+
+    virtual ~PelangganAir() {}
+
+    virtual void hitungTagihan() = 0;
+    virtual string getKategoriPelanggan() const = 0;
+
+    string getNomorPelanggan() const { return nomorPelanggan; }
+    string getNamaPelanggan() const { return namaPelanggan; }
+    int getMeterAwal() const { return meterAwal; }
+    int getMeterAkhir() const { return meterAkhir; }
+    int getPemakaian() const { return pemakaian; }
+    double getBiayaPemakaian() const { return biayaPemakaian; }
+    double getBiayaAdmin() const { return biayaAdmin; }
+    double getDenda() const { return denda; }
+    double getTotalTagihan() const { return totalTagihan; }
+    string getStatusPembayaran() const { return statusPembayaran; }
+
+    bool setMeterAkhir(int mAkhirBaru) {
+        if (mAkhirBaru < meterAwal) {
+            return false;
+        }
+        meterAkhir = mAkhirBaru;
+        hitungTagihan();
+        return true;
+    }
+
+    void setStatusPembayaran(const string& statusBaru) {
+        statusPembayaran = statusBaru;
+    }
+
+    void tampilkanDetail() const {
+        cout << "Nomor Pelanggan   : " << nomorPelanggan << "\n"
+             << "Nama Pelanggan    : " << namaPelanggan << "\n"
+             << "Kategori          : " << getKategoriPelanggan() << "\n"
+             << "Meter Awal/Akhir  : " << meterAwal << " -> " << meterAkhir << " m3\n"
+             << "Pemakaian         : " << pemakaian << " m3\n"
+             << "Biaya Pemakaian   : Rp" << fixed << setprecision(0) << biayaPemakaian << "\n"
+             << "Biaya Admin       : Rp" << biayaAdmin << "\n"
+             << "Denda             : Rp" << denda << "\n"
+             << "Total Tagihan     : Rp" << totalTagihan << "\n"
+             << "Status Pembayaran : " << statusPembayaran << "\n";
+    }
+};
