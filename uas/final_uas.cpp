@@ -267,3 +267,51 @@ public:
             daftarPelanggan[idx]->tampilkanDetail();
         }
     }
+
+    void ubahData() {
+        cout << "\n--- UBAH DATA PELANGGAN ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong.\n";
+            return;
+        }
+
+        string nomor = bacaStringNonKosong("Masukkan Nomor Pelanggan yang akan diubah: ");
+        int idx = cariIndeksByNomor(nomor);
+        if (idx == -1) {
+            cout << "[Info] Pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
+            return;
+        }
+
+        cout << "\nData saat ini:\n";
+        daftarPelanggan[idx]->tampilkanDetail();
+
+        cout << "\nPilihan Ubah:\n"
+             << "1. Ubah Meter Akhir (dan hitung ulang tagihan)\n"
+             << "2. Ubah Status Pembayaran (Lunas / Belum Lunas)\n";
+        int pilih;
+        while (true) {
+            pilih = bacaIntValid("Pilih (1-2): ", 1);
+            if (pilih == 1 || pilih == 2) break;
+            cout << "[Error] Pilih 1 atau 2.\n";
+        }
+
+        if (pilih == 1) {
+            int mAkhirBaru = bacaIntValid("Masukkan Meter Akhir baru: ", daftarPelanggan[idx]->getMeterAwal());
+            if (daftarPelanggan[idx]->setMeterAkhir(mAkhirBaru)) {
+                cout << "\n[Sukses] Meter akhir diperbarui dan tagihan dihitung ulang:\n";
+                daftarPelanggan[idx]->tampilkanDetail();
+            } else {
+                cout << "[Gagal] Meter akhir tidak boleh lebih kecil dari meter awal.\n";
+            }
+        } else {
+            int st;
+            while (true) {
+                st = bacaIntValid("Status baru (1 = Belum Lunas, 2 = Lunas): ", 1);
+                if (st == 1 || st == 2) break;
+                cout << "[Error] Pilih 1 atau 2.\n";
+            }
+            daftarPelanggan[idx]->setStatusPembayaran(st == 2 ? "Lunas" : "Belum Lunas");
+            cout << "\n[Sukses] Status pembayaran diperbarui:\n";
+            daftarPelanggan[idx]->tampilkanDetail();
+        }
+    }
