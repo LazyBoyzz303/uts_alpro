@@ -147,4 +147,36 @@ string bacaStringNonKosong(const string& prompt) {
         }
         cout << "[Error] Input tidak boleh kosong.\n";
     }
-}
+};
+
+class TagihanManager {
+private:
+    static const int KAPASITAS_MAKS = 50;
+    PelangganAir* daftarPelanggan[KAPASITAS_MAKS];
+    int jumlahData;
+
+    int cariIndeksByNomor(const string& nomor) const {
+        for (int i = 0; i < jumlahData; i++) {
+            if (daftarPelanggan[i]->getNomorPelanggan() == nomor) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+public:
+    TagihanManager() : jumlahData(0) {
+        for (int i = 0; i < KAPASITAS_MAKS; i++) {
+            daftarPelanggan[i] = nullptr;
+        }
+    }
+
+    ~TagihanManager() {
+        for (int i = 0; i < jumlahData; i++) {
+            delete daftarPelanggan[i];
+            daftarPelanggan[i] = nullptr;
+        }
+    }
+
+    int getJumlahData() const { return jumlahData; }
+    int getKapasitasMaks() const { return KAPASITAS_MAKS; }
