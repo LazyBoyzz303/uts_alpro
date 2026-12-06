@@ -315,3 +315,41 @@ public:
             daftarPelanggan[idx]->tampilkanDetail();
         }
     }
+
+    void prosesDanAnalisisData() {
+        cout << "\n--- PROSES HITUNG ULANG & KLASIFIKASI PEMAKAIAN ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong.\n";
+            return;
+        }
+
+        for (int i = 0; i < jumlahData; i++) {
+            daftarPelanggan[i]->hitungTagihan();
+        }
+
+        string kategori[2] = {"Tepat Waktu", "Terlambat (Denda 5%)"};
+        for (int k = 0; k < 2; k++) {
+            int countRendah = 0;
+            int countSedang = 0;
+            int countTinggi = 0;
+
+            for (int i = 0; i < jumlahData; i++) {
+                if (daftarPelanggan[i]->getKategoriPelanggan() == kategori[k]) {
+                    int pakai = daftarPelanggan[i]->getPemakaian();
+                    if (pakai <= 10) {
+                        countRendah++;
+                    } else if (pakai <= 20) {
+                        countSedang++;
+                    } else {
+                        countTinggi++;
+                    }
+                }
+            }
+
+            cout << "Kategori: " << kategori[k] << "\n"
+                 << "  - Hemat (<= 10 m3)   : " << countRendah << " pelanggan\n"
+                 << "  - Normal (11-20 m3)  : " << countSedang << " pelanggan\n"
+                 << "  - Tinggi (> 20 m3)   : " << countTinggi << " pelanggan\n";
+        }
+        cout << "[Sukses] Seluruh tagihan telah divalidasi dan dihitung ulang.\n";
+    }
