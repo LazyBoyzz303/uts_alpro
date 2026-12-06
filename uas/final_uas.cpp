@@ -353,3 +353,70 @@ public:
         }
         cout << "[Sukses] Seluruh tagihan telah divalidasi dan dihitung ulang.\n";
     }
+
+    void tampilkanRekapitulasi() const {
+        cout << "\n--- REKAPITULASI TAGIHAN AIR ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong, rekapitulasi belum tersedia.\n";
+            return;
+        }
+
+        int totalPemakaian = 0;
+        int jumlahTepatWaktu = 0;
+        int jumlahTerlambat = 0;
+        int jumlahLunas = 0;
+        double totalAdmin = 0.0;
+        double totalDenda = 0.0;
+        double totalPendapatan = 0.0;
+        int idxTertinggi = 0;
+
+        for (int i = 0; i < jumlahData; i++) {
+            PelangganAir* p = daftarPelanggan[i];
+            totalPemakaian += p->getPemakaian();
+            totalAdmin += p->getBiayaAdmin();
+            totalDenda += p->getDenda();
+            totalPendapatan += p->getTotalTagihan();
+
+            if (p->getKategoriPelanggan() == "Tepat Waktu") {
+                jumlahTepatWaktu++;
+            } else {
+                jumlahTerlambat++;
+            }
+
+            if (p->getStatusPembayaran() == "Lunas") {
+                jumlahLunas++;
+            }
+
+            if (p->getPemakaian() > daftarPelanggan[idxTertinggi]->getPemakaian()) {
+                idxTertinggi = i;
+            }
+        }
+
+        double rataRataPemakaian = static_cast<double>(totalPemakaian) / jumlahData;
+
+        cout << "Total Pelanggan        : " << jumlahData << " pelanggan\n"
+             << "  - Tepat Waktu        : " << jumlahTepatWaktu << " pelanggan\n"
+             << "  - Terlambat          : " << jumlahTerlambat << " pelanggan\n"
+             << "Status Pembayaran      : " << jumlahLunas << " Lunas / "
+             << (jumlahData - jumlahLunas) << " Belum Lunas\n"
+             << "Total Pemakaian Air    : " << totalPemakaian << " m3\n"
+             << "Rata-rata Pemakaian    : " << fixed << setprecision(2) << rataRataPemakaian << " m3\n"
+             << "Pemakaian Tertinggi    : " << daftarPelanggan[idxTertinggi]->getPemakaian()
+             << " m3 (" << daftarPelanggan[idxTertinggi]->getNomorPelanggan()
+             << " - " << daftarPelanggan[idxTertinggi]->getNamaPelanggan() << ")\n"
+             << "Total Biaya Admin      : Rp" << fixed << setprecision(0) << totalAdmin << "\n"
+             << "Total Denda            : Rp" << totalDenda << "\n"
+             << "Total Pendapatan       : Rp" << totalPendapatan << "\n";
+    }
+
+    void tampilkanInfoAplikasi() const {
+        cout << "\n--- INFORMASI APLIKASI ---\n"
+             << "Nama Aplikasi : Sistem Manajemen Tagihan Air Versi 2.0 (UAS)\n"
+             << "Mata Kuliah   : SSI1144 Algoritma dan Pengantar Pemrograman\n"
+             << "Konsep Utama  : OOP (Parent: PelangganAir; Child: PelangganTepatWaktu,\n"
+             << "                PelangganTerlambat) & Array of Objects (TagihanManager)\n"
+             << "Kapasitas     : Maksimal " << KAPASITAS_MAKS << " data pelanggan\n"
+             << "Aturan Tarif  : 0-10 m3 @ Rp2.500 | 11-20 m3 @ Rp4.000 | >20 m3 @ Rp6.000\n"
+             << "                Biaya Admin Rp7.500 | Denda Terlambat 5% biaya pemakaian\n";
+    }
+};
