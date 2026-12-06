@@ -420,3 +420,41 @@ public:
              << "                Biaya Admin Rp7.500 | Denda Terlambat 5% biaya pemakaian\n";
     }
 };
+
+};
+
+int main() {
+    TagihanManager manager;
+    int pilihan;
+
+    do {
+        cout << "\n=============================================\n"
+             << "   SISTEM MANAJEMEN TAGIHAN AIR VERSI 2.0\n"
+             << "=============================================\n"
+             << "1. Tambahkan Data\n"
+             << "2. Tampilkan Seluruh Data\n"
+             << "3. Cari Data\n"
+             << "4. Ubah Data\n"
+             << "5. Proses atau Hitung Data\n"
+             << "6. Tampilkan Rekapitulasi\n"
+             << "7. Informasi Aplikasi\n"
+             << "8. Keluar\n"
+             << "---------------------------------------------\n";
+
+        pilihan = bacaIntValid("Pilih menu (1-8): ", 1);
+
+        switch (pilihan) {
+            case 1: manager.tambahData(); break;
+            case 2: manager.tampilkanSemua(); break;
+            case 3: manager.cariData(); break;
+            case 4: manager.ubahData(); break;
+            case 5: manager.prosesDanAnalisisData(); break;
+            case 6: manager.tampilkanRekapitulasi(); break;
+            case 7: manager.tampilkanInfoAplikasi(); break;
+            case 8: cout << "Terima kasih. Program selesai.\n"; break;
+            default: cout << "[Error] Pilihan menu tidak tersedia. Silakan pilih 1-8.\n"; break;
+        }
+    } while (pilihan != 8);
+
+    return 0;
+}
