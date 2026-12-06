@@ -180,3 +180,46 @@ public:
 
     int getJumlahData() const { return jumlahData; }
     int getKapasitasMaks() const { return KAPASITAS_MAKS; }
+
+    void tambahData() {
+        cout << "\n--- TAMBAH DATA PELANGGAN AIR ---\n";
+        if (jumlahData >= KAPASITAS_MAKS) {
+            cout << "[Gagal] Kapasitas penyimpanan penuh (" << KAPASITAS_MAKS << " data).\n";
+            return;
+        }
+
+        string nomor = bacaStringNonKosong("Nomor Pelanggan (misal P001) : ");
+        if (cariIndeksByNomor(nomor) != -1) {
+            cout << "[Gagal] Nomor pelanggan '" << nomor << "' sudah terdaftar (duplikat ditolak).\n";
+            return;
+        }
+
+        string nama = bacaStringNonKosong("Nama Pelanggan              : ");
+        int mAwal = bacaIntValid("Meter Awal (m3)             : ", 0);
+        int mAkhir = bacaIntValid("Meter Akhir (m3)            : ", mAwal);
+
+        int jenis;
+        while (true) {
+            jenis = bacaIntValid("Kategori (1 = Tepat Waktu, 2 = Terlambat): ", 1);
+            if (jenis == 1 || jenis == 2) break;
+            cout << "[Error] Pilih 1 atau 2.\n";
+        }
+
+        int opsiBayar;
+        while (true) {
+            opsiBayar = bacaIntValid("Status Bayar (1 = Belum Lunas, 2 = Lunas): ", 1);
+            if (opsiBayar == 1 || opsiBayar == 2) break;
+            cout << "[Error] Pilih 1 atau 2.\n";
+        }
+        string statusBayar = (opsiBayar == 2) ? "Lunas" : "Belum Lunas";
+
+        if (jenis == 1) {
+            daftarPelanggan[jumlahData] = new PelangganTepatWaktu(nomor, nama, mAwal, mAkhir, statusBayar);
+        } else {
+            daftarPelanggan[jumlahData] = new PelangganTerlambat(nomor, nama, mAwal, mAkhir, statusBayar);
+        }
+
+        cout << "\n[Sukses] Data berhasil ditambahkan:\n";
+        daftarPelanggan[jumlahData]->tampilkanDetail();
+        jumlahData++;
+    }
