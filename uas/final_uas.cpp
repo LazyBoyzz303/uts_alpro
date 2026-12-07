@@ -5,6 +5,10 @@
 
 using namespace std;
 
+// ============================================================================
+// BAGIAN 1: PARENT CLASS - PelangganAir
+// Menyimpan atribut bersama, tarif progresif, getter/setter, dan detail data.
+// ============================================================================
 class PelangganAir {
 protected:
     string nomorPelanggan;
@@ -12,77 +16,86 @@ protected:
     int meterAwal;
     int meterAkhir;
     int pemakaian;
-    double biayaPemakaian;
-    double biayaAdmin;
-    double denda;
+    double administrasi;
     double totalTagihan;
-    string statusPembayaran;
+    string statusPembayaran; // "Belum Lunas" atau "Lunas"
 
-    static constexpr double TARIF_1 = 2500.0;
-    static constexpr double TARIF_2 = 4000.0;
-    static constexpr double TARIF_3 = 6000.0;
-    static constexpr double ADMIN_TETAP = 7500.0;
+    static constexpr double TARIF_TINGKAT_1 = 2500.0; // 0 - 10 m3
+    static constexpr double TARIF_TINGKAT_2 = 4000.0; // 11 - 20 m3
+    static constexpr double TARIF_TINGKAT_3 = 6000.0; // > 20 m3
+    static constexpr double BIAYA_ADMIN     = 7500.0;
 
-    double hitungBiayaProgresif() const {
+    // Fitur Wajib 2: Menghitung biaya pemakaian berdasarkan tarif progresif
+    double hitungBiayaPemakaian() const {
         if (pemakaian <= 10) {
-            return pemakaian * TARIF_1;
+            return pemakaian * TARIF_TINGKAT_1;
         } else if (pemakaian <= 20) {
-            return (10 * TARIF_1) + ((pemakaian - 10) * TARIF_2);
+            return (10 * TARIF_TINGKAT_1) + ((pemakaian - 10) * TARIF_TINGKAT_2);
         } else {
-            return (10 * TARIF_1) + (10 * TARIF_2) + ((pemakaian - 20) * TARIF_3);
+            return (10 * TARIF_TINGKAT_1) + (10 * TARIF_TINGKAT_2) + ((pemakaian - 20) * TARIF_TINGKAT_3);
         }
     }
 
 public:
     PelangganAir(string nomor, string nama, int mAwal, int mAkhir, string statusBayar = "Belum Lunas")
-        : nomorPelanggan(nomor), namaPelanggan(nama), meterAwal(mAwal), meterAkhir(mAkhir),
-          pemakaian(0), biayaPemakaian(0.0), biayaAdmin(ADMIN_TETAP), denda(0.0),
-          totalTagihan(0.0), statusPembayaran(statusBayar) {}
+        : nomorPelanggan(nomor),
+          namaPelanggan(nama),
+          meterAwal(mAwal),
+          meterAkhir(mAkhir),
+          pemakaian(mAkhir - mAwal),
+          administrasi(BIAYA_ADMIN),
+          totalTagihan(0.0),
+          statusPembayaran(statusBayar) {}
 
     virtual ~PelangganAir() {}
 
     virtual void hitungTagihan() = 0;
-    virtual string getKategoriPelanggan() const = 0;
+    virtual double getDenda() const = 0;
+    virtual string getJenisPelanggan() const = 0;
 
     string getNomorPelanggan() const { return nomorPelanggan; }
     string getNamaPelanggan() const { return namaPelanggan; }
     int getMeterAwal() const { return meterAwal; }
     int getMeterAkhir() const { return meterAkhir; }
     int getPemakaian() const { return pemakaian; }
-    double getBiayaPemakaian() const { return biayaPemakaian; }
-    double getBiayaAdmin() const { return biayaAdmin; }
-    double getDenda() const { return denda; }
+    double getAdministrasi() const { return administrasi; }
     double getTotalTagihan() const { return totalTagihan; }
     string getStatusPembayaran() const { return statusPembayaran; }
 
-    bool setMeterAkhir(int mAkhirBaru) {
-        if (mAkhirBaru < meterAwal) {
+    // Fitur Wajib 4 (bagian perubahan meter & hitung ulang)
+    bool ubahMeterAkhir(int meterAkhirBaru) {
+        if (meterAkhirBaru < meterAwal) {
             return false;
         }
-        meterAkhir = mAkhirBaru;
+        meterAkhir = meterAkhirBaru;
+        pemakaian = meterAkhir - meterAwal;
         hitungTagihan();
         return true;
     }
 
-    void setStatusPembayaran(const string& statusBaru) {
+    // Fitur Wajib 5 (bagian perubahan status pembayaran)
+    void ubahStatusPembayaran(const string& statusBaru) {
         statusPembayaran = statusBaru;
     }
 
     void tampilkanDetail() const {
         cout << "Nomor Pelanggan   : " << nomorPelanggan << "\n"
              << "Nama Pelanggan    : " << namaPelanggan << "\n"
-             << "Kategori          : " << getKategoriPelanggan() << "\n"
+             << "Jenis Pelanggan   : " << getJenisPelanggan() << "\n"
              << "Meter Awal/Akhir  : " << meterAwal << " -> " << meterAkhir << " m3\n"
              << "Pemakaian         : " << pemakaian << " m3\n"
-             << "Biaya Pemakaian   : Rp" << fixed << setprecision(0) << biayaPemakaian << "\n"
-             << "Biaya Admin       : Rp" << biayaAdmin << "\n"
-             << "Denda             : Rp" << denda << "\n"
+             << "Biaya Pemakaian   : Rp" << fixed << setprecision(0) << hitungBiayaPemakaian() << "\n"
+             << "Administrasi      : Rp" << administrasi << "\n"
+             << "Denda             : Rp" << getDenda() << "\n"
              << "Total Tagihan     : Rp" << totalTagihan << "\n"
              << "Status Pembayaran : " << statusPembayaran << "\n";
     }
 };
 
-
+// ============================================================================
+// BAGIAN 2: CHILD CLASS - PelangganTepatWaktu & PelangganTerlambat
+// Menerapkan inheritance dan aturan denda masing-masing.
+// ============================================================================
 class PelangganTepatWaktu : public PelangganAir {
 public:
     PelangganTepatWaktu(string nomor, string nama, int mAwal, int mAkhir, string statusBayar = "Belum Lunas")
@@ -92,12 +105,14 @@ public:
 
     void hitungTagihan() override {
         pemakaian = meterAkhir - meterAwal;
-        biayaPemakaian = hitungBiayaProgresif();
-        denda = 0.0;
-        totalTagihan = biayaPemakaian + biayaAdmin + denda;
+        totalTagihan = hitungBiayaPemakaian() + administrasi;
     }
 
-    string getKategoriPelanggan() const override {
+    double getDenda() const override {
+        return 0.0;
+    }
+
+    string getJenisPelanggan() const override {
         return "Tepat Waktu";
     }
 };
@@ -105,57 +120,71 @@ public:
 class PelangganTerlambat : public PelangganAir {
 private:
     static constexpr double PERSEN_DENDA = 0.05;
+    double denda;
 
 public:
     PelangganTerlambat(string nomor, string nama, int mAwal, int mAkhir, string statusBayar = "Belum Lunas")
-        : PelangganAir(nomor, nama, mAwal, mAkhir, statusBayar) {
+        : PelangganAir(nomor, nama, mAwal, mAkhir, statusBayar), denda(0.0) {
         hitungTagihan();
     }
 
     void hitungTagihan() override {
         pemakaian = meterAkhir - meterAwal;
-        biayaPemakaian = hitungBiayaProgresif();
+        double biayaPemakaian = hitungBiayaPemakaian();
         denda = biayaPemakaian * PERSEN_DENDA;
-        totalTagihan = biayaPemakaian + biayaAdmin + denda;
+        totalTagihan = biayaPemakaian + administrasi + denda;
     }
 
-    string getKategoriPelanggan() const override {
-        return "Terlambat (Denda 5%)";
+    double getDenda() const override {
+        return denda;
+    }
+
+    string getJenisPelanggan() const override {
+        return "Terlambat";
     }
 };
-int bacaIntValid(const string& prompt, int minVal) {
-    int nilai;
+
+// ============================================================================
+// BAGIAN 3: FUNGSI VALIDASI INPUT
+// Menangani input angka, nilai minimum, non-angka, dan teks kosong.
+// ============================================================================
+int bacaAngkaValid(const string& pesan, int nilaiMinimum) {
+    int angka;
     while (true) {
-        cout << prompt;
-        if (cin >> nilai && nilai >= minVal) {
+        cout << pesan;
+        if (cin >> angka && angka >= nilaiMinimum) {
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            return nilai;
+            return angka;
         }
-        cout << "[Error] Input harus berupa bilangan bulat >= " << minVal << ".\n";
+        cout << "[Error] Masukan harus berupa angka bulat >= " << nilaiMinimum << ".\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
 }
 
-string bacaStringNonKosong(const string& prompt) {
+string bacaTeksTidakKosong(const string& pesan) {
     string teks;
     while (true) {
-        cout << prompt;
+        cout << pesan;
         getline(cin, teks);
         if (!teks.empty()) {
             return teks;
         }
-        cout << "[Error] Input tidak boleh kosong.\n";
+        cout << "[Error] Masukan tidak boleh kosong.\n";
     }
-};
+}
 
+// ============================================================================
+// BAGIAN 4: CLASS PENGELOLA - TagihanManager
+// Tiap fitur dipisahkan ke method tersendiri di dalam class pengelola.
+// ============================================================================
 class TagihanManager {
 private:
     static const int KAPASITAS_MAKS = 50;
     PelangganAir* daftarPelanggan[KAPASITAS_MAKS];
     int jumlahData;
 
-    int cariIndeksByNomor(const string& nomor) const {
+    int cariIndeksPelanggan(const string& nomor) const {
         for (int i = 0; i < jumlahData; i++) {
             if (daftarPelanggan[i]->getNomorPelanggan() == nomor) {
                 return i;
@@ -178,148 +207,55 @@ public:
         }
     }
 
-    int getJumlahData() const { return jumlahData; }
-    int getKapasitasMaks() const { return KAPASITAS_MAKS; }
-
-    void tambahData() {
+    // --- FITUR 1: Menambahkan pelanggan ---
+    void tambahPelanggan() {
         cout << "\n--- TAMBAH DATA PELANGGAN AIR ---\n";
         if (jumlahData >= KAPASITAS_MAKS) {
-            cout << "[Gagal] Kapasitas penyimpanan penuh (" << KAPASITAS_MAKS << " data).\n";
+            cout << "[Gagal] Kapasitas array penuh (maksimal " << KAPASITAS_MAKS << " pelanggan).\n";
             return;
         }
 
-        string nomor = bacaStringNonKosong("Nomor Pelanggan (misal P001) : ");
-        if (cariIndeksByNomor(nomor) != -1) {
-            cout << "[Gagal] Nomor pelanggan '" << nomor << "' sudah terdaftar (duplikat ditolak).\n";
+        string nomor = bacaTeksTidakKosong("Nomor Pelanggan (contoh P001) : ");
+        if (cariIndeksPelanggan(nomor) != -1) {
+            cout << "[Gagal] Nomor pelanggan '" << nomor << "' sudah digunakan (duplikat ditolak).\n";
             return;
         }
 
-        string nama = bacaStringNonKosong("Nama Pelanggan              : ");
-        int mAwal = bacaIntValid("Meter Awal (m3)             : ", 0);
-        int mAkhir = bacaIntValid("Meter Akhir (m3)            : ", mAwal);
+        string nama = bacaTeksTidakKosong("Nama Pelanggan                : ");
+        int mAwal   = bacaAngkaValid("Meter Awal (m3)               : ", 0);
+        int mAkhir  = bacaAngkaValid("Meter Akhir (m3)              : ", mAwal);
 
-        int jenis;
+        int tipe;
         while (true) {
-            jenis = bacaIntValid("Kategori (1 = Tepat Waktu, 2 = Terlambat): ", 1);
-            if (jenis == 1 || jenis == 2) break;
-            cout << "[Error] Pilih 1 atau 2.\n";
+            tipe = bacaAngkaValid("Status Ketepatan (1 = Tepat Waktu, 2 = Terlambat): ", 1);
+            if (tipe == 1 || tipe == 2) break;
+            cout << "[Error] Pilihan tidak valid, masukkan 1 atau 2.\n";
         }
 
-        int opsiBayar;
+        int bayar;
         while (true) {
-            opsiBayar = bacaIntValid("Status Bayar (1 = Belum Lunas, 2 = Lunas): ", 1);
-            if (opsiBayar == 1 || opsiBayar == 2) break;
-            cout << "[Error] Pilih 1 atau 2.\n";
+            bayar = bacaAngkaValid("Status Pembayaran (1 = Belum Lunas, 2 = Lunas)   : ", 1);
+            if (bayar == 1 || bayar == 2) break;
+            cout << "[Error] Pilihan tidak valid, masukkan 1 atau 2.\n";
         }
-        string statusBayar = (opsiBayar == 2) ? "Lunas" : "Belum Lunas";
+        string statusBayar = (bayar == 2) ? "Lunas" : "Belum Lunas";
 
-        if (jenis == 1) {
+        if (tipe == 1) {
             daftarPelanggan[jumlahData] = new PelangganTepatWaktu(nomor, nama, mAwal, mAkhir, statusBayar);
         } else {
             daftarPelanggan[jumlahData] = new PelangganTerlambat(nomor, nama, mAwal, mAkhir, statusBayar);
         }
 
-        cout << "\n[Sukses] Data berhasil ditambahkan:\n";
+        cout << "\n[Sukses] Pelanggan berhasil ditambahkan:\n";
         daftarPelanggan[jumlahData]->tampilkanDetail();
         jumlahData++;
     }
-    void tampilkanSemua() const {
-        cout << "\n--- DAFTAR SELURUH PELANGGAN AIR (" << jumlahData << "/" << KAPASITAS_MAKS << ") ---\n";
+
+    // --- FITUR 2: Menghitung pemakaian, tarif progresif & hitung ulang ---
+    void prosesDanHitungUlang() {
+        cout << "\n--- HITUNG ULANG & KLASIFIKASI TARIF PROGRESIF ---\n";
         if (jumlahData == 0) {
-            cout << "[Info] Data masih kosong.\n";
-            return;
-        }
-
-        cout << left << setw(8) << "No.Pel"
-             << setw(18) << "Nama"
-             << setw(22) << "Kategori"
-             << right << setw(8) << "Pakai"
-             << setw(12) << "Denda"
-             << setw(13) << "Total"
-             << "  " << left << setw(12) << "Status" << "\n";
-        cout << string(95, '-') << "\n";
-
-        for (int i = 0; i < jumlahData; i++) {
-            PelangganAir* p = daftarPelanggan[i];
-            cout << left << setw(8) << p->getNomorPelanggan()
-                 << setw(18) << p->getNamaPelanggan().substr(0, 17)
-                 << setw(22) << p->getKategoriPelanggan()
-                 << right << setw(6) << p->getPemakaian() << "m3"
-                 << setw(12) << fixed << setprecision(0) << p->getDenda()
-                 << setw(13) << p->getTotalTagihan()
-                 << "  " << left << setw(12) << p->getStatusPembayaran() << "\n";
-        }
-    }
-
-    void cariData() const {
-        cout << "\n--- CARI DATA PELANGGAN ---\n";
-        if (jumlahData == 0) {
-            cout << "[Info] Data masih kosong.\n";
-            return;
-        }
-
-        string nomor = bacaStringNonKosong("Masukkan Nomor Pelanggan: ");
-        int idx = cariIndeksByNomor(nomor);
-        if (idx == -1) {
-            cout << "[Info] Pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
-        } else {
-            cout << "\n[Ditemukan]\n";
-            daftarPelanggan[idx]->tampilkanDetail();
-        }
-    }
-
-    void ubahData() {
-        cout << "\n--- UBAH DATA PELANGGAN ---\n";
-        if (jumlahData == 0) {
-            cout << "[Info] Data masih kosong.\n";
-            return;
-        }
-
-        string nomor = bacaStringNonKosong("Masukkan Nomor Pelanggan yang akan diubah: ");
-        int idx = cariIndeksByNomor(nomor);
-        if (idx == -1) {
-            cout << "[Info] Pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
-            return;
-        }
-
-        cout << "\nData saat ini:\n";
-        daftarPelanggan[idx]->tampilkanDetail();
-
-        cout << "\nPilihan Ubah:\n"
-             << "1. Ubah Meter Akhir (dan hitung ulang tagihan)\n"
-             << "2. Ubah Status Pembayaran (Lunas / Belum Lunas)\n";
-        int pilih;
-        while (true) {
-            pilih = bacaIntValid("Pilih (1-2): ", 1);
-            if (pilih == 1 || pilih == 2) break;
-            cout << "[Error] Pilih 1 atau 2.\n";
-        }
-
-        if (pilih == 1) {
-            int mAkhirBaru = bacaIntValid("Masukkan Meter Akhir baru: ", daftarPelanggan[idx]->getMeterAwal());
-            if (daftarPelanggan[idx]->setMeterAkhir(mAkhirBaru)) {
-                cout << "\n[Sukses] Meter akhir diperbarui dan tagihan dihitung ulang:\n";
-                daftarPelanggan[idx]->tampilkanDetail();
-            } else {
-                cout << "[Gagal] Meter akhir tidak boleh lebih kecil dari meter awal.\n";
-            }
-        } else {
-            int st;
-            while (true) {
-                st = bacaIntValid("Status baru (1 = Belum Lunas, 2 = Lunas): ", 1);
-                if (st == 1 || st == 2) break;
-                cout << "[Error] Pilih 1 atau 2.\n";
-            }
-            daftarPelanggan[idx]->setStatusPembayaran(st == 2 ? "Lunas" : "Belum Lunas");
-            cout << "\n[Sukses] Status pembayaran diperbarui:\n";
-            daftarPelanggan[idx]->tampilkanDetail();
-        }
-    }
-
-    void prosesDanAnalisisData() {
-        cout << "\n--- PROSES HITUNG ULANG & KLASIFIKASI PEMAKAIAN ---\n";
-        if (jumlahData == 0) {
-            cout << "[Info] Data masih kosong.\n";
+            cout << "[Info] Data pelanggan masih kosong.\n";
             return;
         }
 
@@ -327,134 +263,234 @@ public:
             daftarPelanggan[i]->hitungTagihan();
         }
 
-        string kategori[2] = {"Tepat Waktu", "Terlambat (Denda 5%)"};
+        string daftarKategori[2] = {"Tepat Waktu", "Terlambat"};
         for (int k = 0; k < 2; k++) {
-            int countRendah = 0;
-            int countSedang = 0;
-            int countTinggi = 0;
-
+            int tingkat1 = 0, tingkat2 = 0, tingkat3 = 0;
             for (int i = 0; i < jumlahData; i++) {
-                if (daftarPelanggan[i]->getKategoriPelanggan() == kategori[k]) {
+                if (daftarPelanggan[i]->getJenisPelanggan() == daftarKategori[k]) {
                     int pakai = daftarPelanggan[i]->getPemakaian();
                     if (pakai <= 10) {
-                        countRendah++;
+                        tingkat1++;
                     } else if (pakai <= 20) {
-                        countSedang++;
+                        tingkat2++;
                     } else {
-                        countTinggi++;
+                        tingkat3++;
                     }
                 }
             }
-
-            cout << "Kategori: " << kategori[k] << "\n"
-                 << "  - Hemat (<= 10 m3)   : " << countRendah << " pelanggan\n"
-                 << "  - Normal (11-20 m3)  : " << countSedang << " pelanggan\n"
-                 << "  - Tinggi (> 20 m3)   : " << countTinggi << " pelanggan\n";
+            cout << "Kategori " << daftarKategori[k] << ":\n"
+                 << "  - Tingkat 1 (0-10 m3)  : " << tingkat1 << " pelanggan\n"
+                 << "  - Tingkat 2 (11-20 m3) : " << tingkat2 << " pelanggan\n"
+                 << "  - Tingkat 3 (>20 m3)   : " << tingkat3 << " pelanggan\n";
         }
-        cout << "[Sukses] Seluruh tagihan telah divalidasi dan dihitung ulang.\n";
+        cout << "[Sukses] Seluruh tagihan pelanggan telah dihitung ulang.\n";
     }
 
-    void tampilkanRekapitulasi() const {
-        cout << "\n--- REKAPITULASI TAGIHAN AIR ---\n";
+    // --- FITUR 3: Mencari pelanggan ---
+    void cariPelanggan() const {
+        cout << "\n--- CARI DATA PELANGGAN ---\n";
         if (jumlahData == 0) {
-            cout << "[Info] Data masih kosong, rekapitulasi belum tersedia.\n";
+            cout << "[Info] Data pelanggan masih kosong.\n";
             return;
         }
 
-        int totalPemakaian = 0;
-        int jumlahTepatWaktu = 0;
-        int jumlahTerlambat = 0;
-        int jumlahLunas = 0;
-        double totalAdmin = 0.0;
-        double totalDenda = 0.0;
-        double totalPendapatan = 0.0;
-        int idxTertinggi = 0;
+        string nomor = bacaTeksTidakKosong("Masukkan Nomor Pelanggan: ");
+        int idx = cariIndeksPelanggan(nomor);
+        if (idx == -1) {
+            cout << "[Info] Data pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
+        } else {
+            cout << "\n[Ditemukan]\n";
+            daftarPelanggan[idx]->tampilkanDetail();
+        }
+    }
+
+    // --- FITUR 4: Mengubah meter akhir dan menghitung ulang ---
+    void ubahMeterPelanggan() {
+        cout << "\n--- UBAH METER AKHIR & HITUNG ULANG ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data pelanggan masih kosong.\n";
+            return;
+        }
+
+        string nomor = bacaTeksTidakKosong("Masukkan Nomor Pelanggan: ");
+        int idx = cariIndeksPelanggan(nomor);
+        if (idx == -1) {
+            cout << "[Info] Data pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
+            return;
+        }
+
+        cout << "Meter awal saat ini : " << daftarPelanggan[idx]->getMeterAwal() << " m3\n";
+        cout << "Meter akhir saat ini: " << daftarPelanggan[idx]->getMeterAkhir() << " m3\n";
+
+        int mAkhirBaru = bacaAngkaValid("Masukkan Meter Akhir baru: ", daftarPelanggan[idx]->getMeterAwal());
+        if (daftarPelanggan[idx]->ubahMeterAkhir(mAkhirBaru)) {
+            cout << "\n[Sukses] Meter akhir diubah dan tagihan dihitung ulang:\n";
+            daftarPelanggan[idx]->tampilkanDetail();
+        } else {
+            cout << "[Gagal] Meter akhir baru tidak boleh lebih kecil dari meter awal.\n";
+        }
+    }
+
+    // --- FITUR 5: Mengubah status pembayaran ---
+    void ubahStatusBayarPelanggan() {
+        cout << "\n--- UBAH STATUS PEMBAYARAN ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data pelanggan masih kosong.\n";
+            return;
+        }
+
+        string nomor = bacaTeksTidakKosong("Masukkan Nomor Pelanggan: ");
+        int idx = cariIndeksPelanggan(nomor);
+        if (idx == -1) {
+            cout << "[Info] Data pelanggan dengan nomor '" << nomor << "' tidak ditemukan.\n";
+            return;
+        }
+
+        cout << "Status pembayaran saat ini: " << daftarPelanggan[idx]->getStatusPembayaran() << "\n";
+        int st;
+        while (true) {
+            st = bacaAngkaValid("Status baru (1 = Belum Lunas, 2 = Lunas): ", 1);
+            if (st == 1 || st == 2) break;
+            cout << "[Error] Pilihan tidak valid, masukkan 1 atau 2.\n";
+        }
+
+        daftarPelanggan[idx]->ubahStatusPembayaran(st == 2 ? "Lunas" : "Belum Lunas");
+        cout << "\n[Sukses] Status pembayaran berhasil diubah:\n";
+        daftarPelanggan[idx]->tampilkanDetail();
+    }
+
+    // --- FITUR 6: Menampilkan seluruh pelanggan ---
+    void tampilkanSeluruhPelanggan() const {
+        cout << "\n--- DAFTAR SELURUH PELANGGAN AIR (" << jumlahData << "/" << KAPASITAS_MAKS << ") ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Belum ada data pelanggan yang tersimpan.\n";
+            return;
+        }
+
+        cout << left << setw(9)  << "No.Pel"
+             << setw(18) << "Nama Pelanggan"
+             << setw(14) << "Kategori"
+             << right << setw(8)  << "Pakai"
+             << setw(11) << "Admin"
+             << setw(11) << "Denda"
+             << setw(13) << "Total"
+             << "  " << left << setw(12) << "Status" << "\n";
+        cout << string(96, '-') << "\n";
 
         for (int i = 0; i < jumlahData; i++) {
             PelangganAir* p = daftarPelanggan[i];
-            totalPemakaian += p->getPemakaian();
-            totalAdmin += p->getBiayaAdmin();
-            totalDenda += p->getDenda();
-            totalPendapatan += p->getTotalTagihan();
+            cout << left << setw(9)  << p->getNomorPelanggan()
+                 << setw(18) << p->getNamaPelanggan().substr(0, 17)
+                 << setw(14) << p->getJenisPelanggan()
+                 << right << setw(6)  << p->getPemakaian() << "m3"
+                 << setw(11) << fixed << setprecision(0) << p->getAdministrasi()
+                 << setw(11) << p->getDenda()
+                 << setw(13) << p->getTotalTagihan()
+                 << "  " << left << setw(12) << p->getStatusPembayaran() << "\n";
+        }
+    }
 
-            if (p->getKategoriPelanggan() == "Tepat Waktu") {
-                jumlahTepatWaktu++;
-            } else {
-                jumlahTerlambat++;
-            }
+    // --- FITUR 7: Menghitung total pemakaian dan pendapatan ---
+    void tampilkanTotalPemakaianDanPendapatan() const {
+        cout << "\n--- TOTAL PEMAKAIAN DAN PENDAPATAN ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong.\n";
+            return;
+        }
 
-            if (p->getStatusPembayaran() == "Lunas") {
-                jumlahLunas++;
-            }
+        int totalPemakaian    = 0;
+        double totalAdmin      = 0.0;
+        double totalDenda      = 0.0;
+        double totalPendapatan = 0.0;
 
-            if (p->getPemakaian() > daftarPelanggan[idxTertinggi]->getPemakaian()) {
+        for (int i = 0; i < jumlahData; i++) {
+            totalPemakaian  += daftarPelanggan[i]->getPemakaian();
+            totalAdmin      += daftarPelanggan[i]->getAdministrasi();
+            totalDenda      += daftarPelanggan[i]->getDenda();
+            totalPendapatan += daftarPelanggan[i]->getTotalTagihan();
+        }
+
+        double rataPemakaian = static_cast<double>(totalPemakaian) / jumlahData;
+
+        cout << "Jumlah Pelanggan    : " << jumlahData << " pelanggan\n"
+             << "Total Pemakaian Air : " << totalPemakaian << " m3\n"
+             << "Rata-rata Pemakaian : " << fixed << setprecision(2) << rataPemakaian << " m3\n"
+             << "Total Administrasi  : Rp" << fixed << setprecision(0) << totalAdmin << "\n"
+             << "Total Denda         : Rp" << totalDenda << "\n"
+             << "Total Pendapatan    : Rp" << totalPendapatan << "\n";
+    }
+
+    // --- FITUR 8: Menentukan pemakaian tertinggi ---
+    void tampilkanPemakaianTertinggi() const {
+        cout << "\n--- PEMAKAIAN TERTINGGI ---\n";
+        if (jumlahData == 0) {
+            cout << "[Info] Data masih kosong.\n";
+            return;
+        }
+
+        int idxTertinggi = 0;
+        for (int i = 1; i < jumlahData; i++) {
+            if (daftarPelanggan[i]->getPemakaian() > daftarPelanggan[idxTertinggi]->getPemakaian()) {
                 idxTertinggi = i;
             }
         }
 
-        double rataRataPemakaian = static_cast<double>(totalPemakaian) / jumlahData;
-
-        cout << "Total Pelanggan        : " << jumlahData << " pelanggan\n"
-             << "  - Tepat Waktu        : " << jumlahTepatWaktu << " pelanggan\n"
-             << "  - Terlambat          : " << jumlahTerlambat << " pelanggan\n"
-             << "Status Pembayaran      : " << jumlahLunas << " Lunas / "
-             << (jumlahData - jumlahLunas) << " Belum Lunas\n"
-             << "Total Pemakaian Air    : " << totalPemakaian << " m3\n"
-             << "Rata-rata Pemakaian    : " << fixed << setprecision(2) << rataRataPemakaian << " m3\n"
-             << "Pemakaian Tertinggi    : " << daftarPelanggan[idxTertinggi]->getPemakaian()
-             << " m3 (" << daftarPelanggan[idxTertinggi]->getNomorPelanggan()
-             << " - " << daftarPelanggan[idxTertinggi]->getNamaPelanggan() << ")\n"
-             << "Total Biaya Admin      : Rp" << fixed << setprecision(0) << totalAdmin << "\n"
-             << "Total Denda            : Rp" << totalDenda << "\n"
-             << "Total Pendapatan       : Rp" << totalPendapatan << "\n";
+        cout << "Pemakaian Tertinggi : " << daftarPelanggan[idxTertinggi]->getPemakaian() << " m3\n";
+        daftarPelanggan[idxTertinggi]->tampilkanDetail();
     }
 
-    void tampilkanInfoAplikasi() const {
+    // --- INFORMASI APLIKASI ---
+    void tampilkanInformasiAplikasi() const {
         cout << "\n--- INFORMASI APLIKASI ---\n"
-             << "Nama Aplikasi : Sistem Manajemen Tagihan Air Versi 2.0 (UAS)\n"
+             << "Judul         : Sistem Manajemen Tagihan Air Versi 2.0\n"
              << "Mata Kuliah   : SSI1144 Algoritma dan Pengantar Pemrograman\n"
-             << "Konsep Utama  : OOP (Parent: PelangganAir; Child: PelangganTepatWaktu,\n"
-             << "                PelangganTerlambat) & Array of Objects (TagihanManager)\n"
-             << "Kapasitas     : Maksimal " << KAPASITAS_MAKS << " data pelanggan\n"
-             << "Aturan Tarif  : 0-10 m3 @ Rp2.500 | 11-20 m3 @ Rp4.000 | >20 m3 @ Rp6.000\n"
-             << "                Biaya Admin Rp7.500 | Denda Terlambat 5% biaya pemakaian\n";
+             << "Struktur OOP  : PelangganAir -> PelangganTepatWaktu & PelangganTerlambat\n"
+             << "Pengelola     : TagihanManager (Array of Objects, kapasitas " << KAPASITAS_MAKS << ")\n"
+             << "Ketentuan     : 0-10 m3 @ Rp2.500 | 11-20 m3 @ Rp4.000 | >20 m3 @ Rp6.000\n"
+             << "                Administrasi Rp7.500 | Denda Terlambat 5% biaya pemakaian\n";
     }
 };
 
-};
-
+// ============================================================================
+// BAGIAN 5: FUNGSI UTAMA (main)
+// Menjalankan menu berulang hingga pengguna memilih keluar.
+// ============================================================================
 int main() {
     TagihanManager manager;
     int pilihan;
 
     do {
-        cout << "\n=============================================\n"
-             << "   SISTEM MANAJEMEN TAGIHAN AIR VERSI 2.0\n"
-             << "=============================================\n"
-             << "1. Tambahkan Data\n"
-             << "2. Tampilkan Seluruh Data\n"
-             << "3. Cari Data\n"
-             << "4. Ubah Data\n"
-             << "5. Proses atau Hitung Data\n"
-             << "6. Tampilkan Rekapitulasi\n"
-             << "7. Informasi Aplikasi\n"
-             << "8. Keluar\n"
-             << "---------------------------------------------\n";
+        cout << "\n=================================================\n"
+             << "    SISTEM MANAJEMEN TAGIHAN AIR VERSI 2.0\n"
+             << "=================================================\n"
+             << "1. Tambahkan Pelanggan\n"
+             << "2. Proses Hitung Ulang & Klasifikasi Tarif\n"
+             << "3. Cari Pelanggan\n"
+             << "4. Ubah Meter Akhir & Hitung Ulang\n"
+             << "5. Ubah Status Pembayaran\n"
+             << "6. Tampilkan Seluruh Pelanggan\n"
+             << "7. Total Pemakaian & Pendapatan\n"
+             << "8. Tampilkan Pemakaian Tertinggi\n"
+             << "9. Informasi Aplikasi\n"
+             << "0. Keluar\n"
+             << "-------------------------------------------------\n";
 
-        pilihan = bacaIntValid("Pilih menu (1-8): ", 1);
+        pilihan = bacaAngkaValid("Pilih menu (0-9): ", 0);
 
         switch (pilihan) {
-            case 1: manager.tambahData(); break;
-            case 2: manager.tampilkanSemua(); break;
-            case 3: manager.cariData(); break;
-            case 4: manager.ubahData(); break;
-            case 5: manager.prosesDanAnalisisData(); break;
-            case 6: manager.tampilkanRekapitulasi(); break;
-            case 7: manager.tampilkanInfoAplikasi(); break;
-            case 8: cout << "Terima kasih. Program selesai.\n"; break;
-            default: cout << "[Error] Pilihan menu tidak tersedia. Silakan pilih 1-8.\n"; break;
+            case 1: manager.tambahPelanggan(); break;
+            case 2: manager.prosesDanHitungUlang(); break;
+            case 3: manager.cariPelanggan(); break;
+            case 4: manager.ubahMeterPelanggan(); break;
+            case 5: manager.ubahStatusBayarPelanggan(); break;
+            case 6: manager.tampilkanSeluruhPelanggan(); break;
+            case 7: manager.tampilkanTotalPemakaianDanPendapatan(); break;
+            case 8: manager.tampilkanPemakaianTertinggi(); break;
+            case 9: manager.tampilkanInformasiAplikasi(); break;
+            case 0: cout << "Keluar dari aplikasi. Terima kasih.\n"; break;
+            default: cout << "[Error] Pilihan tidak tersedia. Pilih 0 sampai 9.\n"; break;
         }
-    } while (pilihan != 8);
+    } while (pilihan != 0);
 
     return 0;
 }
